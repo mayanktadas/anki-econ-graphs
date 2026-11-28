@@ -1,1 +1,403 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Positive Externality of Production (MSC < MPC)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: transparent;
+    color: #1f2937;
+    padding: 8px;
+  }
+  .card {
+    max-width: 580px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .title { font-size: 15px; font-weight: 700; color: #111827; }
+  .seg {
+    display: flex;
+    background: #f3f4f6;
+    padding: 3px;
+    border-radius: 8px;
+    gap: 2px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4b5563;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .seg button.active {
+    background: #ffffff;
+    color: #111827;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    touch-action: none;
+    user-select: none;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .pill {
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #374151;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill.on { border-color: #111827; background: #111827; color: #ffffff; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .stats > div:nth-child(2) {
+    border-left: 1px solid #e5e7eb;
+    border-right: 1px solid #e5e7eb;
+  }
+  .stat-lbl { font-size: 10px; font-weight: 700; color: #6b7280; letter-spacing: 0.04em; }
+  .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .controls {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .slider-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #10b981;
+    cursor: pointer;
+  }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-primary {
+    flex: 1;
+    background: #10b981;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary.remove { background: #dc2626; }
+  .btn-reset {
+    background: #e5e7eb;
+    color: #374151;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: #6b7280;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="title">Positive Externality of Production (MSC < MPC)</div>
+    <div class="seg">
+      <button id="mode-par" class="active" type="button">Parallel</button>
+      <button id="mode-piv" type="button">Pivotal</button>
+    </div>
+  </div>
+
+  <svg id="svg" viewBox="0 0 460 320">
+    <!-- Grid -->
+    <line x1="55" y1="67" x2="420" y2="67" stroke="#f3f4f6" stroke-width="1"/>
+    <line x1="55" y1="119" x2="420" y2="119" stroke="#f3f4f6" stroke-width="1"/>
+    <line x1="55" y1="171" x2="420" y2="171" stroke="#f3f4f6" stroke-width="1"/>
+    <line x1="55" y1="223" x2="420" y2="223" stroke="#f3f4f6" stroke-width="1"/>
+
+    <!-- Axes -->
+    <line x1="55" y1="20" x2="55" y2="275" stroke="#374151" stroke-width="2"/>
+    <line x1="55" y1="275" x2="430" y2="275" stroke="#374151" stroke-width="2"/>
+    <text x="18" y="150" transform="rotate(-90 18,150)" font-size="12" font-weight="600" fill="#374151" text-anchor="middle">Price / Cost ($)</text>
+    <text x="242" y="308" font-size="12" font-weight="600" fill="#374151" text-anchor="middle">Quantity</text>
+
+    <!-- DWL -->
+    <g id="layer-dwl">
+      <polygon id="dwl-poly" fill="#fde68a" opacity="0.85"/>
+      <text id="dwl-lbl" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">DWL</text>
+    </g>
+
+    <!-- Projections E -->
+    <line id="lp1" x1="55" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="4,4"/>
+    <line id="lq1" y2="275" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="4,4"/>
+    <rect id="bp1" x="14" width="36" height="18" rx="4" fill="#374151"/>
+    <text id="tp1" x="32" font-size="10" font-weight="700" fill="#fff" text-anchor="middle"></text>
+    <rect id="bq1" y="280" width="28" height="18" rx="4" fill="#374151"/>
+    <text id="tq1" y="292" font-size="10" font-weight="700" fill="#fff" text-anchor="middle"></text>
+
+    <!-- Projections E* -->
+    <line id="lps" x1="55" stroke="#10b981" stroke-width="1.3" stroke-dasharray="4,4"/>
+    <line id="lqs" y2="275" stroke="#10b981" stroke-width="1.3" stroke-dasharray="4,4"/>
+    <rect id="bps" x="14" width="36" height="18" rx="4" fill="#10b981"/>
+    <text id="tps" x="32" font-size="10" font-weight="700" fill="#fff" text-anchor="middle"></text>
+    <rect id="bqs" y="280" width="28" height="18" rx="4" fill="#10b981"/>
+    <text id="tqs" y="292" font-size="10" font-weight="700" fill="#fff" text-anchor="middle"></text>
+
+    <!-- Demand: D (MPB = MSB) -->
+    <g id="layer-d">
+      <line x1="65" y1="53.6" x2="384" y2="274" stroke="#2563eb" stroke-width="2.8"/>
+      <rect x="320" y="246" width="76" height="20" rx="5" fill="#2563eb"/>
+      <text x="358" y="259" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">D (MPB=MSB)</text>
+    </g>
+
+    <!-- MSC (Draggable) -->
+    <g id="layer-msc">
+      <line id="c-msc" x1="65" x2="385" stroke="#10b981" stroke-width="2.8" stroke-dasharray="6,4" style="cursor:ns-resize;"/>
+      <line id="hit-msc" x1="65" x2="385" stroke="transparent" stroke-width="24" style="cursor:ns-resize;"/>
+      <g id="g-msc" style="cursor:ns-resize;">
+        <rect x="0" y="0" width="44" height="20" rx="5" fill="#10b981"/>
+        <text x="22" y="13" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">MSC</text>
+      </g>
+    </g>
+
+    <!-- S (MPC) -->
+    <g id="layer-mpc">
+      <line id="c-mpc" x1="65" x2="365" stroke="#dc2626" stroke-width="2.8"/>
+      <g id="g-mpc">
+        <rect x="0" y="0" width="60" height="20" rx="5" fill="#dc2626"/>
+        <text x="30" y="13" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">S (MPC)</text>
+      </g>
+    </g>
+
+    <!-- Dots -->
+    <circle id="de" r="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+    <text id="le" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">E</text>
+    <circle id="des" r="5" fill="#10b981" stroke="#fff" stroke-width="2"/>
+    <text id="les" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">E*</text>
+  </svg>
+
+  <div class="pills">
+    <button class="pill on" data-target="layer-d" type="button">D (MPB=MSB)</button>
+    <button class="pill on" data-target="layer-mpc" type="button">S (MPC)</button>
+    <button class="pill on" data-target="layer-msc" type="button">MSC</button>
+    <button class="pill on" data-target="layer-dwl" type="button">DWL</button>
+  </div>
+
+  <div class="stats">
+    <div>
+      <div class="stat-lbl">MARKET P</div>
+      <div id="smp" class="stat-val" style="color:#111827;">$43</div>
+    </div>
+    <div>
+      <div class="stat-lbl">OPTIMAL P</div>
+      <div id="sop" class="stat-val" style="color:#059669;">$35</div>
+    </div>
+    <div>
+      <div class="stat-lbl">DWL</div>
+      <div id="sdwl" class="stat-val" style="color:#d97706;">$60</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="slider-row">
+      <span>External Benefit (MEB)</span>
+      <span id="meb-txt" style="color:#059669;">$15 / unit</span>
+    </div>
+    <input id="rng" type="range" min="0" max="25" step="0.5" value="15"/>
+    <div class="btn-row">
+      <button id="btn-sub" class="btn-primary" type="button">Apply Pigouvian Subsidy</button>
+      <button id="btn-rst" class="btn-reset" type="button">Reset</button>
+    </div>
+  </div>
+  <div class="hint">Drag the green dashed MSC curve directly or use the slider</div>
+</div>
+
+<script>
+  const svg = document.getElementById('svg');
+  const rng = document.getElementById('rng');
+  const btnSub = document.getElementById('btn-sub');
+  const btnRst = document.getElementById('btn-rst');
+  const btnPar = document.getElementById('mode-par');
+  const btnPiv = document.getElementById('mode-piv');
+
+  let meb = 15, sub = false, mode = 'par', dragging = false, startY = 0, startMeb = 15;
+  const toX = q => 55 + q * 3.5;
+  const toY = p => 275 - p * 2.4;
+
+  function render() {
+    rng.value = meb;
+    document.getElementById('meb-txt').textContent = mode === 'par'
+      ? `$${Math.round(meb)} / unit`
+      : `${Math.round(meb * 2.2)}% of cost`;
+
+    const active = sub ? meb : 0;
+    const mpcInt = mode === 'par' ? 10 - active : 10;
+    const mpcSlope = mode === 'piv' ? 0.8 * (1 - active / 45) : 0.8;
+
+    const mscInt = mode === 'par' ? 10 - meb : 10;
+    const mscSlope = mode === 'piv' ? 0.8 * (1 - meb / 45) : 0.8;
+
+    // Demand: P = 80 - 0.85Q
+    const q1 = (80 - mpcInt) / (0.85 + mpcSlope);
+    const p1 = 80 - 0.85 * q1;
+    const qs = (80 - mscInt) / (0.85 + mscSlope);
+    const ps = 80 - 0.85 * qs;
+    const topY = toY(mpcInt + mpcSlope * qs);
+
+    const ex = toX(q1), ey = toY(p1);
+    const esx = toX(qs), esy = toY(ps);
+
+    // MPC
+    document.getElementById('c-mpc').setAttribute('y1', toY(mpcInt + mpcSlope * 3));
+    document.getElementById('c-mpc').setAttribute('y2', toY(mpcInt + mpcSlope * 88));
+    document.getElementById('g-mpc').setAttribute('transform', `translate(305,${toY(mpcInt + mpcSlope * 75) - 10})`);
+
+    // MSC
+    const mscY1 = toY(mscInt + mscSlope * 3), mscY2 = toY(mscInt + mscSlope * 94);
+    document.getElementById('c-msc').setAttribute('y1', mscY1);
+    document.getElementById('c-msc').setAttribute('y2', mscY2);
+    document.getElementById('hit-msc').setAttribute('y1', mscY1);
+    document.getElementById('hit-msc').setAttribute('y2', mscY2);
+    document.getElementById('g-msc').setAttribute('transform', `translate(345,${toY(mscInt + mscSlope * 85) - 10})`);
+
+    // E
+    document.getElementById('lp1').setAttribute('y1', ey);
+    document.getElementById('lp1').setAttribute('x2', ex);
+    document.getElementById('lp1').setAttribute('y2', ey);
+    document.getElementById('lq1').setAttribute('x1', ex);
+    document.getElementById('lq1').setAttribute('y1', ey);
+    document.getElementById('lq1').setAttribute('x2', ex);
+    document.getElementById('bp1').setAttribute('y', ey - 9);
+    document.getElementById('tp1').setAttribute('y', ey + 4);
+    document.getElementById('tp1').textContent = '$' + Math.round(p1);
+    document.getElementById('bq1').setAttribute('x', ex - 14);
+    document.getElementById('tq1').setAttribute('x', ex);
+    document.getElementById('tq1').textContent = Math.round(q1);
+    document.getElementById('de').setAttribute('cx', ex);
+    document.getElementById('de').setAttribute('cy', ey);
+    document.getElementById('le').setAttribute('x', ex);
+    document.getElementById('le').setAttribute('y', ey - 11);
+
+    // E*
+    document.getElementById('lps').setAttribute('y1', esy);
+    document.getElementById('lps').setAttribute('x2', esx);
+    document.getElementById('lps').setAttribute('y2', esy);
+    document.getElementById('lqs').setAttribute('x1', esx);
+    document.getElementById('lqs').setAttribute('y1', esy);
+    document.getElementById('lqs').setAttribute('x2', esx);
+    document.getElementById('bps').setAttribute('y', esy - 9);
+    document.getElementById('tps').setAttribute('y', esy + 4);
+    document.getElementById('tps').textContent = '$' + Math.round(ps);
+    document.getElementById('bqs').setAttribute('x', esx - 14);
+    document.getElementById('tqs').setAttribute('x', esx);
+    document.getElementById('tqs').textContent = Math.round(qs);
+    document.getElementById('des').setAttribute('cx', esx);
+    document.getElementById('des').setAttribute('cy', esy);
+    document.getElementById('les').setAttribute('x', esx);
+    document.getElementById('les').setAttribute('y', esy + 17);
+
+    // DWL
+    const gapAtQs = (mpcInt + mpcSlope * qs) - (mscInt + mscSlope * qs);
+    const dwl = Math.round(0.5 * gapAtQs * (qs - q1));
+    const poly = document.getElementById('dwl-poly');
+    const dlbl = document.getElementById('dwl-lbl');
+    if (dwl <= 0) {
+      poly.setAttribute('points', '0,0 0,0 0,0');
+      dlbl.setAttribute('opacity', '0');
+    } else {
+      poly.setAttribute('points', `${ex},${ey} ${esx},${topY} ${esx},${esy}`);
+      dlbl.setAttribute('x', (ex + 2 * esx) / 3);
+      dlbl.setAttribute('y', (ey + topY + esy) / 3 + 3);
+      dlbl.setAttribute('opacity', '1');
+    }
+
+    document.getElementById('smp').textContent = '$' + Math.round(p1);
+    document.getElementById('sop').textContent = '$' + Math.round(ps);
+    document.getElementById('sdwl').textContent = '$' + Math.max(0, dwl);
+    btnSub.textContent = sub ? 'Remove Subsidy' : 'Apply Pigouvian Subsidy';
+    btnSub.classList.toggle('remove', sub);
+  }
+
+  // Dragging MSC directly
+  [document.getElementById('hit-msc'), document.getElementById('g-msc')].forEach(el => {
+    el.addEventListener('pointerdown', e => {
+      dragging = true;
+      startY = e.clientY;
+      startMeb = meb;
+      e.preventDefault();
+    });
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const rect = svg.getBoundingClientRect();
+    const dySvg = (e.clientY - startY) * (320 / rect.height);
+    meb = Math.max(0, Math.min(25, startMeb + dySvg / 2.4));
+    render();
+  });
+
+  window.addEventListener('pointerup', () => { dragging = false; });
+  rng.addEventListener('input', () => { meb = Number(rng.value); render(); });
+  btnSub.addEventListener('click', () => { sub = !sub; render(); });
+  btnRst.addEventListener('click', () => { meb = 15; sub = false; mode = 'par'; btnPar.classList.add('active'); btnPiv.classList.remove('active'); render(); });
+
+  btnPar.addEventListener('click', () => { mode = 'par'; btnPar.classList.add('active'); btnPiv.classList.remove('active'); render(); });
+  btnPiv.addEventListener('click', () => { mode = 'piv'; btnPiv.classList.add('active'); btnPar.classList.remove('active'); render(); });
+
+  document.querySelectorAll('.pill').forEach(p => {
+    p.addEventListener('click', () => {
+      p.classList.toggle('on');
+      const el = document.getElementById(p.dataset.target);
+      el.style.display = p.classList.contains('on') ? '' : 'none';
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
